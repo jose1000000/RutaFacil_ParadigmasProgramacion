@@ -1,0 +1,37 @@
+@model EditarEntregaViewModel
+@{
+    ViewData["Title"] = "Editar " + Model.Codigo;
+}
+
+<header class="cabecera">
+    <div>
+        <p class="sobretitulo">@Model.Codigo</p>
+        <h1>Editar entrega</h1>
+    </div>
+    <a class="btn btn--suave" asp-controller="Entregas" asp-action="Detalle" asp-route-id="@Model.Id">Cancelar</a>
+</header>
+
+<div class="formulario">
+    <form asp-controller="Entregas" asp-action="Editar" asp-route-id="@Model.Id" method="post" class="panel" novalidate>
+        <div asp-validation-summary="ModelOnly" class="errores"></div>
+
+        <partial name="_CamposEntrega" model="Model" />
+
+        <div class="formulario__pie">
+            <button type="submit" class="btn">
+                <svg class="ico"><use href="#i-check"/></svg> Guardar cambios
+            </button>
+            <a class="btn btn--suave" asp-controller="Entregas" asp-action="Detalle" asp-route-id="@Model.Id">Cancelar</a>
+        </div>
+    </form>
+
+    <aside class="nota">
+        <h2>Qué se puede editar</h2>
+        <ul>
+            <li>Los datos del cliente, lo que se entrega, la dirección, la fecha estimada y la <b>prioridad</b>.</li>
+            <li>Solo mientras la entrega esté <b>Pendiente</b> o <b>En proceso</b>.</li>
+            <li>El estado no se cambia aquí: se usa «Iniciar ruta», «Marcar entregada» o «Anular» en el detalle.</li>
+        </ul>
+        <p class="muted">Cada edición queda anotada en el historial de la entrega.</p>
+    </aside>
+</div>

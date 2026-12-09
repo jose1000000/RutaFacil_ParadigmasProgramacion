@@ -1,0 +1,99 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Resumen del día";
+    var r = Model.Resumen;
+}
+
+<header class="cabecera">
+    <div>
+        <p class="sobretitulo">@DateTime.Today.FechaLarga()</p>
+        <h1>@Presentacion.Saludo(), así va el día</h1>
+    </div>
+    <a class="btn" asp-controller="Entregas" asp-action="Crear">
+        <svg class="ico"><use href="#i-mas"/></svg> Nueva entrega
+    </a>
+</header>
+
+<section class="ruta" aria-label="Ruta de hoy">
+    <div class="ruta__cabecera">
+        <div>
+            <h2>Ruta de hoy</h2>
+            <p class="muted">@r.ProgramadasHoyCompletadas de @r.ProgramadasHoy paradas completadas</p>
+        </div>
+        <div class="ruta__pct">@r.PorcentajeAvanceHoy<span>%</span></div>
+    </div>
+
+    @if (Model.DelDia.Count == 0)
+    {
+        <p class="vacio-mini">No hay entregas programadas para hoy.</p>
+    }
+    else
+    {
+        <ol class="paradas">
+            @for (var i = 0; i < Model.DelDia.Count; i++)
+            {
+                var parada = Model.DelDia[i];
+                <li class="parada parada--@parada.Estado.Css()">
+                    <span class="nodo">
+                        @if (parada.EstaCompletada)
+                        {
+                            <svg class="ico"><use href="#i-check"/></svg>
+                        }
+                        else
+                        {
+                            <text>@(i + 1)</text>
+                        }
+                    </span>
+                    <span class="parada__cliente" title="@parada.Cliente?.Nombre">@parada.Cliente?.Nombre</span>
+                    <span class="parada__codigo">@parada.Codigo</span>
+                </li>
+            }
+        </ol>
+        <div class="barra" aria-hidden="true"><span style="width:@(r.PorcentajeAvanceHoy)%"></span></div>
+    }
+</section>
+
+<section class="datos" aria-label="Cifras generales">
+    <article class="dato dato--pendiente">
+        <span class="dato__num">@r.Pendientes</span>
+        <span class="dato__etq">Pendientes</span>
+    </article>
+    <article class="dato dato--proceso">
+        <span class="dato__num">@r.EnProceso</span>
+        <span class="dato__etq">En proceso</span>
+    </article>
+    <article class="dato dato--completada">
+        <span class="dato__num">@r.Completadas</span>
+        <span class="dato__etq">Completadas</span>
+    </article>
+    <article class="dato dato--atrasada">
+        <span class="dato__num">@r.Atrasadas</span>
+        <span class="dato__etq">Atrasadas</span>
+    </article>
+</section>
+
+<section class="bloque">
+    <div class="bloque__cabecera">
+        <h2>Prioridad alta sin completar <span class="contador">@r.AltaPrioridadSinCompletar</span></h2>
+        <a class="enlace" asp-controller="Entregas" asp-action="Index" asp-route-estado="Pendientes" asp-route-prioridad="Alta">
+            Ver todas <svg class="ico"><use href="#i-flecha"/></svg>
+        </a>
+    </div>
+
+    @if (Model.Urgentes.Count == 0)
+    {
+        <div class="vacio">
+            <svg class="ico"><use href="#i-check-circulo"/></svg>
+            <p>No hay entregas urgentes pendientes. Buen trabajo.</p>
+        </div>
+    }
+    else
+    {
+        <div class="lista">
+            @foreach (var entrega in Model.Urgentes)
+            {
+                <partial name="_Entrega" model="entrega" />
+            }
+        </div>
+    }
+</section>

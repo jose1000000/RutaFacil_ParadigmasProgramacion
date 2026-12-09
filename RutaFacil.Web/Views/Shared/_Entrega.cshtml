@@ -1,0 +1,73 @@
+@model Entrega
+@{
+    var (textoFecha, cssFecha) = Model.Vencimiento();
+    var retorno = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var clase = "guia guia--" + Model.Prioridad.Css();
+    if (Model.EstaCompletada) { clase += " guia--hecha"; }
+    if (Model.EstaAnulada) { clase += " guia--anulada"; }
+}
+<article class="@clase">
+    <div class="guia__cuerpo">
+        <div class="guia__cabeza">
+            <span class="codigo">@Model.Codigo</span>
+            <span class="sello sello--@Model.Prioridad.Css()">@Model.Prioridad.Nombre()</span>
+            <span class="estado estado--@Model.Estado.Css()">@Model.Estado.Nombre()</span>
+        </div>
+        <h3 class="guia__titulo">
+            <a asp-controller="Entregas" asp-action="Detalle" asp-route-id="@Model.Id">@Model.Descripcion</a>
+        </h3>
+        <ul class="guia__datos">
+            <li><svg class="ico"><use href="#i-usuario"/></svg> @Model.Cliente?.Nombre</li>
+            <li><svg class="ico"><use href="#i-telefono"/></svg> @Model.Cliente?.Telefono</li>
+            <li class="guia__direccion"><svg class="ico"><use href="#i-pin"/></svg> @Model.DireccionEntrega</li>
+        </ul>
+        <a class="guia__ver" asp-controller="Entregas" asp-action="Detalle" asp-route-id="@Model.Id">
+            Ver detalle e historial <svg class="ico"><use href="#i-flecha"/></svg>
+        </a>
+    </div>
+
+    <div class="guia__lado">
+        <div class="fecha">
+            @if (Model.EstaCompletada)
+            {
+                <span class="fecha__etq">Entregada</span>
+                <span class="fecha__valor fecha__valor--neutra fecha__valor--chica">@(Model.FechaCompletada.HasValue ? Model.FechaCompletada.Value.FechaHora() : "—")</span>
+            }
+            else if (Model.EstaAnulada)
+            {
+                <span class="fecha__etq">Estado</span>
+                <span class="fecha__valor fecha__valor--neutra fecha__valor--chica">Entrega anulada</span>
+            }
+            else
+            {
+                <span class="fecha__etq">Entrega estimada</span>
+                <span class="fecha__valor fecha__valor--@cssFecha">@textoFecha</span>
+            }
+        </div>
+
+        @if (Model.EstaActiva)
+        {
+            <div class="acciones">
+                @if (Model.Estado == EstadoEntrega.Pendiente)
+                {
+                    <form asp-controller="Entregas" asp-action="CambiarEstado" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="nuevoEstado" value="@EstadoEntrega.EnProceso" />
+                        <input type="hidden" name="retorno" value="@retorno" />
+                        <button type="submit" class="btn btn--mini btn--suave">
+                            <svg class="ico"><use href="#i-camion"/></svg> Iniciar ruta
+                        </button>
+                    </form>
+                }
+                <form asp-controller="Entregas" asp-action="CambiarEstado" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="nuevoEstado" value="@EstadoEntrega.Completada" />
+                    <input type="hidden" name="retorno" value="@retorno" />
+                    <button type="submit" class="btn btn--mini">
+                        <svg class="ico"><use href="#i-check"/></svg> Marcar entregada
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</article>

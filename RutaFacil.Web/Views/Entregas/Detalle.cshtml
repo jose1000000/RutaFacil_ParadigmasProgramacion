@@ -1,0 +1,166 @@
+@model Entrega
+@{
+    ViewData["Title"] = Model.Codigo;
+
+    var (textoFecha, cssFecha) = Model.Vencimiento();
+    var retorno = Context.Request.Path.Value;
+    var historial = Model.Historial.OrderBy(h => h.Fecha).ThenBy(h => h.Id).ToList();
+    var motivoAnulacion = Model.Historial
+        .Where(h => h.EstadoNuevo == EstadoEntrega.Anulada && !h.EsEdicion)
+        .OrderByDescending(h => h.Fecha)
+        .Select(h => h.Nota)
+        .FirstOrDefault();
+
+    var textoAnulada = "Esta entrega fue anulada" + (string.IsNullOrWhiteSpace(motivoAnulacion) ? "." : ". Motivo: " + motivoAnulacion);
+    var textoCompletada = "Entrega completada" + (Model.FechaCompletada.HasValue ? " el " + Model.FechaCompletada.Value.FechaHora() : "") + ".";
+}
+
+<header class="cabecera">
+    <div>
+        <p class="sobretitulo">@Model.Codigo</p>
+        <h1>@Model.Descripcion</h1>
+    </div>
+    <div class="cabecera__acciones">
+        <a class="btn btn--suave" asp-controller="Entregas" asp-action="Index">Volver al listado</a>
+        @if (Model.EstaActiva)
+        {
+            <a class="btn" asp-controller="Entregas" asp-action="Editar" asp-route-id="@Model.Id">
+                <svg class="ico"><use href="#i-editar"/></svg> Editar
+            </a>
+        }
+    </div>
+</header>
+
+@if (Model.EstaAnulada)
+{
+    <div class="aviso aviso--error">
+        <svg class="ico"><use href="#i-anular"/></svg>
+        <span>@textoAnulada</span>
+    </div>
+}
+else if (Model.EstaCompletada)
+{
+    <div class="aviso aviso--ok">
+        <svg class="ico"><use href="#i-check-circulo"/></svg>
+        <span>@textoCompletada</span>
+    </div>
+}
+
+<div class="detalle">
+    <div class="detalle__principal">
+        <section class="panel panel--ficha">
+            <div class="ficha__cabeza">
+                <span class="sello sello--@Model.Prioridad.Css()">Prioridad @Model.Prioridad.Nombre()</span>
+                <span class="estado estado--@Model.Estado.Css()">@Model.Estado.Nombre()</span>
+            </div>
+
+            <dl class="ficha">
+                <div>
+                    <dt><svg class="ico"><use href="#i-usuario"/></svg> Cliente</dt>
+                    <dd>@Model.Cliente?.Nombre</dd>
+                </div>
+                <div>
+                    <dt><svg class="ico"><use href="#i-telefono"/></svg> Teléfono</dt>
+                    <dd>@Model.Cliente?.Telefono</dd>
+                </div>
+                <div class="ficha__ancho">
+                    <dt><svg class="ico"><use href="#i-pin"/></svg> Dirección de entrega</dt>
+                    <dd>@Model.DireccionEntrega</dd>
+                </div>
+                <div>
+                    <dt><svg class="ico"><use href="#i-calendario"/></svg> Registrada</dt>
+                    <dd>@Model.FechaRegistro.FechaHora()</dd>
+                </div>
+                <div>
+                    <dt><svg class="ico"><use href="#i-reloj"/></svg> Entrega estimada</dt>
+                    <dd class="ficha__fecha ficha__fecha--@cssFecha">@(Model.FechaEstimada.HasValue ? Model.FechaEstimada.Value.FechaCorta() : "Sin fecha")@(Model.EstaActiva && cssFecha != "neutra" ? " · " + textoFecha : "")</dd>
+                </div>
+                @if (Model.EstaCompletada && Model.FechaCompletada.HasValue)
+                {
+                    <div>
+                        <dt><svg class="ico"><use href="#i-check-circulo"/></svg> Entregada</dt>
+                        <dd>@Model.FechaCompletada.Value.FechaHora()</dd>
+                    </div>
+                }
+            </dl>
+        </section>
+
+        @if (Model.EstaActiva)
+        {
+            <section class="panel panel--acciones">
+                <h2>Acciones</h2>
+                <div class="acciones acciones--fila">
+                    @if (Model.Estado == EstadoEntrega.Pendiente)
+                    {
+                        <form asp-controller="Entregas" asp-action="CambiarEstado" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="nuevoEstado" value="@EstadoEntrega.EnProceso" />
+                            <input type="hidden" name="retorno" value="@retorno" />
+                            <button type="submit" class="btn btn--suave">
+                                <svg class="ico"><use href="#i-camion"/></svg> Iniciar ruta
+                            </button>
+                        </form>
+                    }
+                    <form asp-controller="Entregas" asp-action="CambiarEstado" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="nuevoEstado" value="@EstadoEntrega.Completada" />
+                        <input type="hidden" name="retorno" value="@retorno" />
+                        <button type="submit" class="btn">
+                            <svg class="ico"><use href="#i-check"/></svg> Marcar entregada
+                        </button>
+                    </form>
+                </div>
+
+                <details class="anular">
+                    <summary><svg class="ico"><use href="#i-anular"/></svg> Anular esta entrega</summary>
+                    <form asp-controller="Entregas" asp-action="Anular" asp-route-id="@Model.Id" method="post">
+                        <p class="muted">Úsela cuando la entrega se registró por error. No se borra: queda como «Anulada» con su motivo en el historial.</p>
+                        <label for="motivo">Motivo de la anulación</label>
+                        <textarea id="motivo" name="motivo" rows="2" maxlength="200" required placeholder="Ej. Pedido registrado por duplicado"></textarea>
+                        <button type="submit" class="btn btn--peligro">
+                            <svg class="ico"><use href="#i-anular"/></svg> Confirmar anulación
+                        </button>
+                    </form>
+                </details>
+            </section>
+        }
+    </div>
+
+    <aside class="panel panel--historial">
+        <h2><svg class="ico"><use href="#i-historial"/></svg> Historial</h2>
+
+        @if (historial.Count == 0)
+        {
+            <p class="muted">Esta entrega no tiene movimientos registrados.</p>
+        }
+        else
+        {
+            <ol class="linea">
+                @foreach (var h in historial)
+                {
+                    var tituloMovimiento = h.EsRegistro
+                        ? "Entrega registrada"
+                        : h.EsEdicion
+                            ? "Datos editados"
+                            : h.EstadoAnterior!.Value.Nombre() + " → " + h.EstadoNuevo.Nombre();
+
+                    var nota = h.EstadoNuevo == EstadoEntrega.Anulada && !h.EsEdicion && !string.IsNullOrWhiteSpace(h.Nota)
+                        ? "Motivo: " + h.Nota
+                        : h.Nota;
+
+                    <li class="linea__item linea__item--@(h.EsEdicion ? "edicion" : h.EstadoNuevo.Css())">
+                        <span class="linea__nodo"></span>
+                        <div class="linea__texto">
+                            <strong>@tituloMovimiento</strong>
+                            <time>@h.Fecha.FechaHora()</time>
+                            @if (!string.IsNullOrWhiteSpace(nota))
+                            {
+                                <p>@nota</p>
+                            }
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </aside>
+</div>

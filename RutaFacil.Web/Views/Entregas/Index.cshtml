@@ -1,0 +1,144 @@
+@model ListaEntregasViewModel
+@{
+    ViewData["Title"] = "Entregas";
+
+    string Enlace(FiltroEstado estado, PrioridadEntrega? prioridad, int? pagina = null) =>
+        Url.Action("Index", "Entregas", new
+        {
+            estado = estado == FiltroEstado.Todas ? null : estado.ToString(),
+            prioridad = prioridad?.ToString(),
+            q = string.IsNullOrWhiteSpace(Model.Busqueda) ? null : Model.Busqueda,
+            pagina = pagina > 1 ? pagina : null
+        })!;
+
+    var titulo = Model.Estado switch
+    {
+        FiltroEstado.Pendientes => "Entregas pendientes",
+        FiltroEstado.Completadas => "Entregas completadas",
+        FiltroEstado.Anuladas => "Entregas anuladas",
+        _ => "Todas las entregas"
+    };
+
+    var hayBusqueda = !string.IsNullOrWhiteSpace(Model.Busqueda);
+    var desde = Model.TotalElementos == 0 ? 0 : (Model.Pagina - 1) * Model.TamanoPagina + 1;
+    var hasta = Math.Min(Model.Pagina * Model.TamanoPagina, Model.TotalElementos);
+}
+
+<header class="cabecera">
+    <div>
+        <p class="sobretitulo">Seguimiento</p>
+        <h1>@titulo</h1>
+    </div>
+    <a class="btn" asp-controller="Entregas" asp-action="Crear">
+        <svg class="ico"><use href="#i-mas"/></svg> Nueva entrega
+    </a>
+</header>
+
+<form class="buscador" method="get" asp-controller="Entregas" asp-action="Index" role="search">
+    @if (Model.Estado != FiltroEstado.Todas)
+    {
+        <input type="hidden" name="estado" value="@Model.Estado" />
+    }
+    @if (Model.Prioridad.HasValue)
+    {
+        <input type="hidden" name="prioridad" value="@Model.Prioridad" />
+    }
+    <input type="search" name="q" value="@Model.Busqueda" maxlength="60" placeholder="Buscar por código (ENT-0007), cliente, teléfono o pedido" aria-label="Buscar entregas" />
+    <button type="submit" class="btn btn--mini"><svg class="ico"><use href="#i-buscar"/></svg> Buscar</button>
+    @if (hayBusqueda)
+    {
+        <a class="btn btn--mini btn--suave" href="@Url.Action("Index", "Entregas", new { estado = Model.Estado == FiltroEstado.Todas ? null : Model.Estado.ToString(), prioridad = Model.Prioridad?.ToString() })">Limpiar</a>
+    }
+</form>
+
+<div class="filtros">
+    <nav class="tabs" aria-label="Estado">
+        <a href="@Enlace(FiltroEstado.Todas, Model.Prioridad)" class="@(Model.Estado == FiltroEstado.Todas ? "activo" : "")">Todas <b>@Model.TotalTodas</b></a>
+        <a href="@Enlace(FiltroEstado.Pendientes, Model.Prioridad)" class="@(Model.Estado == FiltroEstado.Pendientes ? "activo" : "")">Pendientes <b>@Model.TotalPendientes</b></a>
+        <a href="@Enlace(FiltroEstado.Completadas, Model.Prioridad)" class="@(Model.Estado == FiltroEstado.Completadas ? "activo" : "")">Completadas <b>@Model.TotalCompletadas</b></a>
+        <a href="@Enlace(FiltroEstado.Anuladas, Model.Prioridad)" class="@(Model.Estado == FiltroEstado.Anuladas ? "activo" : "")">Anuladas <b>@Model.TotalAnuladas</b></a>
+    </nav>
+
+    <nav class="chips" aria-label="Prioridad">
+        <span class="chips__etq">Prioridad</span>
+        <a href="@Enlace(Model.Estado, null)" class="@(Model.Prioridad == null ? "activo" : "")">Todas</a>
+        <a href="@Enlace(Model.Estado, PrioridadEntrega.Alta)" class="chip--alta @(Model.Prioridad == PrioridadEntrega.Alta ? "activo" : "")">Alta</a>
+        <a href="@Enlace(Model.Estado, PrioridadEntrega.Media)" class="chip--media @(Model.Prioridad == PrioridadEntrega.Media ? "activo" : "")">Media</a>
+        <a href="@Enlace(Model.Estado, PrioridadEntrega.Baja)" class="chip--baja @(Model.Prioridad == PrioridadEntrega.Baja ? "activo" : "")">Baja</a>
+    </nav>
+</div>
+
+@if (Model.TotalElementos > 0)
+{
+    <p class="resumen-lista">
+        Mostrando <b>@(desde)–@(hasta)</b> de <b>@Model.TotalElementos</b> @(Model.TotalElementos == 1 ? "entrega" : "entregas")
+        @if (hayBusqueda)
+        {
+            <span> para «<b>@Model.Busqueda</b>»</span>
+        }
+    </p>
+}
+
+@if (Model.Entregas.Count == 0)
+{
+    <div class="vacio">
+        <svg class="ico"><use href="#i-caja"/></svg>
+        <p>@(hayBusqueda ? "No se encontraron entregas con esa búsqueda." : "No hay entregas que coincidan con este filtro.")</p>
+        <a class="btn btn--suave" asp-controller="Entregas" asp-action="Index">Quitar filtros</a>
+    </div>
+}
+else
+{
+    <div class="lista">
+        @foreach (var entrega in Model.Entregas)
+        {
+            <partial name="_Entrega" model="entrega" />
+        }
+    </div>
+}
+
+@if (Model.TotalPaginas > 1)
+{
+    var ventana = Enumerable.Range(1, Model.TotalPaginas)
+        .Where(n => n == 1 || n == Model.TotalPaginas || Math.Abs(n - Model.Pagina) <= 2)
+        .ToList();
+
+    <nav class="paginacion" aria-label="Paginación">
+        @if (Model.Pagina > 1)
+        {
+            <a href="@Enlace(Model.Estado, Model.Prioridad, Model.Pagina - 1)" rel="prev">‹ Anterior</a>
+        }
+        else
+        {
+            <span class="deshabilitado">‹ Anterior</span>
+        }
+
+        @for (var i = 0; i < ventana.Count; i++)
+        {
+            var numero = ventana[i];
+
+            if (i > 0 && numero - ventana[i - 1] > 1)
+            {
+                <span class="puntos">…</span>
+            }
+
+            if (numero == Model.Pagina)
+            {
+                <span class="actual" aria-current="page">@numero</span>
+            }
+            else
+            {
+                <a href="@Enlace(Model.Estado, Model.Prioridad, numero)">@numero</a>
+            }
+        }
+
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a href="@Enlace(Model.Estado, Model.Prioridad, Model.Pagina + 1)" rel="next">Siguiente ›</a>
+        }
+        else
+        {
+            <span class="deshabilitado">Siguiente ›</span>
+        }
+    </nav>
+}

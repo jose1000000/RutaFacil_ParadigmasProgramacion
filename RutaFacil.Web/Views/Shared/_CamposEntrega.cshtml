@@ -1,0 +1,65 @@
+@model EntregaFormViewModel
+@{
+    var minFecha = ViewData["MinFecha"] as string;
+}
+
+<fieldset>
+    <legend><span class="paso">1</span> Cliente</legend>
+    <div class="rejilla">
+        <div class="campo">
+            <label asp-for="ClienteNombre"></label>
+            <input asp-for="ClienteNombre" placeholder="Ej. Abastecedor Los Pinos" maxlength="100" autocomplete="off" />
+            <span asp-validation-for="ClienteNombre" class="validacion"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="ClienteTelefono"></label>
+            <input asp-for="ClienteTelefono" placeholder="Ej. 8845-1290" maxlength="20" autocomplete="off" />
+            <span asp-validation-for="ClienteTelefono" class="validacion"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset>
+    <legend><span class="paso">2</span> Entrega</legend>
+    <div class="campo">
+        <label asp-for="Descripcion"></label>
+        <textarea asp-for="Descripcion" rows="2" maxlength="200" placeholder="Ej. Pedido 4530: 10 cajas de bebidas"></textarea>
+        <span asp-validation-for="Descripcion" class="validacion"></span>
+    </div>
+    <div class="campo">
+        <label asp-for="DireccionEntrega"></label>
+        <input asp-for="DireccionEntrega" maxlength="250" placeholder="Provincia, cantón y señas exactas" autocomplete="off" />
+        <span asp-validation-for="DireccionEntrega" class="validacion"></span>
+    </div>
+    <div class="campo campo--corto">
+        <label asp-for="FechaEstimada"></label>
+        @if (string.IsNullOrEmpty(minFecha))
+        {
+            <input asp-for="FechaEstimada" type="date" />
+        }
+        else
+        {
+            <input asp-for="FechaEstimada" type="date" min="@minFecha" />
+        }
+        <span asp-validation-for="FechaEstimada" class="validacion"></span>
+    </div>
+</fieldset>
+
+<fieldset>
+    <legend><span class="paso">3</span> Prioridad</legend>
+    <div class="opciones">
+        @foreach (var p in new[] { PrioridadEntrega.Alta, PrioridadEntrega.Media, PrioridadEntrega.Baja })
+        {
+            var pista = p == PrioridadEntrega.Alta ? "Entrega el mismo día"
+                      : p == PrioridadEntrega.Media ? "En 24 a 48 horas"
+                      : "Sin urgencia";
+            <label class="opcion opcion--@p.Css()">
+                <input type="radio" asp-for="Prioridad" value="@p" />
+                <span class="opcion__cuerpo">
+                    <strong>@p.Nombre()</strong>
+                    <small>@pista</small>
+                </span>
+            </label>
+        }
+    </div>
+</fieldset>

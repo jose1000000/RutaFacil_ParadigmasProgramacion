@@ -1,0 +1,38 @@
+@model EntregaFormViewModel
+@{
+    ViewData["Title"] = "Nueva entrega";
+    ViewData["MinFecha"] = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<header class="cabecera">
+    <div>
+        <p class="sobretitulo">Registro</p>
+        <h1>Nueva entrega</h1>
+    </div>
+    <a class="btn btn--suave" asp-controller="Entregas" asp-action="Index">Cancelar</a>
+</header>
+
+<div class="formulario">
+    <form asp-controller="Entregas" asp-action="Crear" method="post" class="panel" novalidate>
+        <div asp-validation-summary="ModelOnly" class="errores"></div>
+
+        <partial name="_CamposEntrega" model="Model" />
+
+        <div class="formulario__pie">
+            <button type="submit" class="btn">
+                <svg class="ico"><use href="#i-check"/></svg> Registrar entrega
+            </button>
+            <a class="btn btn--suave" asp-controller="Entregas" asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+
+    <aside class="nota">
+        <h2>Cómo elegir la prioridad</h2>
+        <ul>
+            <li><span class="sello sello--alta">Alta</span> Clientes con pedido urgente o producto perecedero. Sale primero en la ruta.</li>
+            <li><span class="sello sello--media">Media</span> Entrega normal, dentro de las próximas 24 a 48 horas.</li>
+            <li><span class="sello sello--baja">Baja</span> Pedidos sin fecha crítica; se acomodan donde haya espacio.</li>
+        </ul>
+        <p class="muted">Toda entrega nueva queda en estado <b>Pendiente</b>. Después puede pasar a <b>En proceso</b> y por último a <b>Completada</b>. La prioridad se puede cambiar luego desde «Editar».</p>
+    </aside>
+</div>

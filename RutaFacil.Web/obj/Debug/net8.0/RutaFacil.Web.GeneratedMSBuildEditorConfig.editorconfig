@@ -1,0 +1,65 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = RutaFacil.Web
+build_property.RootNamespace = RutaFacil.Web
+build_property.ProjectDir = C:\Users\jarba\Documents\ing. sistemas\2026-IIIC\Paradigmas de Programación\RutaFacil\RutaFacil.Web\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\jarba\Documents\ing. sistemas\2026-IIIC\Paradigmas de Programación\RutaFacil\RutaFacil.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Entregas/Crear.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW50cmVnYXNcQ3JlYXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Entregas/Detalle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW50cmVnYXNcRGV0YWxsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Entregas/Editar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW50cmVnYXNcRWRpdGFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Entregas/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW50cmVnYXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Shared/_CamposEntrega.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9DYW1wb3NFbnRyZWdhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Shared/_Entrega.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9FbnRyZWdhLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/jarba/Documents/ing. sistemas/2026-IIIC/Paradigmas de Programación/RutaFacil/RutaFacil.Web/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

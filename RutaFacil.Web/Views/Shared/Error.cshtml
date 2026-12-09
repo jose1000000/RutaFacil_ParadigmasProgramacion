@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="vacio vacio--grande">
+    <svg class="ico"><use href="#i-alerta"/></svg>
+    <h1>Algo salió mal</h1>
+    <p>Ocurrió un problema al procesar la solicitud. Intente de nuevo o regrese al resumen.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="muted">Código de solicitud: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn" asp-controller="Home" asp-action="Index">Volver al resumen</a>
+</div>

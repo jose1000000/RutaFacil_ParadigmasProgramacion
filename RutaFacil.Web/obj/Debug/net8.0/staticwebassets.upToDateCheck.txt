@@ -1,0 +1,4 @@
+wwwroot\css\site.css
+wwwroot\favicon.ico
+wwwroot\favicon.svg
+wwwroot\js\site.js
